@@ -7,6 +7,12 @@ import { drawFire } from './effects/fire.js';
 import { drawFog } from './effects/fog.js';
 import { drawGeometry } from './effects/geometry.js';
 import { drawGlitch } from './effects/glitch.js';
+import { drawVisualizerBars } from './effects/visualizerBars.js';
+import { drawHaloRings } from './effects/haloRings.js';
+import { drawLensFlares } from './effects/lensFlares.js';
+import { drawLightSweep } from './effects/lightSweep.js';
+import { drawDigitalRain } from './effects/digitalRain.js';
+import { drawHudOverlay } from './effects/hudOverlay.js';
 import { exportVideo } from './utils/exportVideo.js';
 import { hexToRgba, periodicNoise, seededRandom } from './utils/random.js';
 
@@ -33,6 +39,12 @@ const defaultState = {
     panY: 0
   },
   effects: {
+    visualizerBars: { ...defaultEffect(true, '#f8fbff'), opacity: 0.46, intensity: 0.85, speed: 1.05, barCount: 42, barHeight: 0.8, barWidth: 7, glow: 0.65 },
+    haloRings: { ...defaultEffect(true, '#7cf7ff'), opacity: 0.34, intensity: 0.8, speed: 0.45, ringCount: 4, radius: 1.05, thickness: 2.2, glow: 0.7 },
+    lensFlares: { ...defaultEffect(true, '#ffd37a'), opacity: 0.24, intensity: 0.75, speed: 0.28, flareCount: 3, streakLength: 1.05, glow: 0.7 },
+    lightSweep: { ...defaultEffect(true, '#8ee7ff'), opacity: 0.18, intensity: 0.7, speed: 0.28, width: 1.15, angle: -18, glow: 0.65 },
+    digitalRain: { ...defaultEffect(true, '#53ffbe'), opacity: 0.2, intensity: 0.72, speed: 0.55, count: 42, length: 1.1, glow: 0.45 },
+    hudOverlay: { ...defaultEffect(true, '#8be7ff'), opacity: 0.22, intensity: 0.7, speed: 0.26, scale: 1.05, lineWidth: 1 },
     particles: { ...defaultEffect(true, '#44f7ff'), count: 80, size: 1.2, trails: 0.45 },
     lightning: { ...defaultEffect(false, '#9bdcff'), frequency: 1.2, glow: 1.15, randomness: 0.75, opacity: 0.48 },
     fire: defaultEffect(false, '#ff5a1f'),
@@ -65,6 +77,66 @@ function previewDprFor(quality, performanceMode, exporting) {
 }
 
 const presets = {
+  'Cyber Goddess Visualizer': {
+    visualizerBars: { enabled: true, color: '#ffffff', opacity: 0.72, intensity: 1.2, barCount: 56, barHeight: 1.05, glow: 1.1 },
+    haloRings: { enabled: true, color: '#72f8ff', opacity: 0.5, ringCount: 5, radius: 1.15, glow: 1.1 },
+    lensFlares: { enabled: true, color: '#ffdca3', opacity: 0.34, flareCount: 4, streakLength: 1.35 },
+    hudOverlay: { enabled: true, color: '#8ff7ff', opacity: 0.24 },
+    digitalRain: { enabled: false },
+    particles: { enabled: true, color: '#d9fbff', opacity: 0.42, count: 90 },
+    fog: { enabled: true, color: '#7ab8ff', opacity: 0.18 }
+  },
+  'Golden Halo': {
+    haloRings: { enabled: true, color: '#ffd36a', opacity: 0.62, intensity: 1.25, ringCount: 6, radius: 1.22, thickness: 2.8, glow: 1.35 },
+    lensFlares: { enabled: true, color: '#ffc35a', opacity: 0.4, flareCount: 5, streakLength: 1.45, glow: 1.2 },
+    lightSweep: { enabled: true, color: '#fff0b8', opacity: 0.24, angle: -12, width: 1.3 },
+    visualizerBars: { enabled: false },
+    digitalRain: { enabled: false },
+    hudOverlay: { enabled: true, color: '#ffe6a6', opacity: 0.16 },
+    particles: { enabled: true, color: '#ffd980', opacity: 0.35, count: 70 }
+  },
+  'Sci-Fi Music Visual': {
+    visualizerBars: { enabled: true, color: '#48f5ff', opacity: 0.8, intensity: 1.3, speed: 1.35, barCount: 72, barHeight: 1.15, glow: 1 },
+    digitalRain: { enabled: true, color: '#59ffbf', opacity: 0.28, count: 70, speed: 0.7 },
+    hudOverlay: { enabled: true, color: '#60eaff', opacity: 0.34, scale: 1.12 },
+    lensFlares: { enabled: true, color: '#9eefff', opacity: 0.28, flareCount: 3 },
+    haloRings: { enabled: true, color: '#6beaff', opacity: 0.28 },
+    fog: { enabled: false }
+  },
+  'Dark Techno HUD': {
+    hudOverlay: { enabled: true, color: '#35ff9b', opacity: 0.48, intensity: 1.1, scale: 1.25, lineWidth: 1.2 },
+    digitalRain: { enabled: true, color: '#29ff88', opacity: 0.42, count: 90, length: 1.35, glow: 0.8 },
+    lightSweep: { enabled: true, color: '#56ffba', opacity: 0.18, angle: 18 },
+    visualizerBars: { enabled: true, color: '#9dffcc', opacity: 0.5, barCount: 48 },
+    haloRings: { enabled: false },
+    lensFlares: { enabled: false },
+    glitch: { enabled: true, opacity: 0.18, intensity: 0.65 }
+  },
+  'Cosmic Equalizer': {
+    visualizerBars: { enabled: true, color: '#c875ff', opacity: 0.78, intensity: 1.25, barCount: 64, barHeight: 1.2, glow: 1.1 },
+    haloRings: { enabled: true, color: '#7df9ff', opacity: 0.44, ringCount: 5, radius: 1.25 },
+    lensFlares: { enabled: true, color: '#f7c8ff', opacity: 0.32 },
+    hudOverlay: { enabled: true, color: '#a6f4ff', opacity: 0.22 },
+    starfield: { enabled: true, opacity: 0.72 },
+    particles: { enabled: true, color: '#80f7ff', opacity: 0.5, count: 100 }
+  },
+  'Neon Portal': {
+    haloRings: { enabled: true, color: '#ff4dff', opacity: 0.58, intensity: 1.25, ringCount: 7, radius: 1.08, glow: 1.25 },
+    lightSweep: { enabled: true, color: '#5ffcff', opacity: 0.22, width: 1.8, angle: -28 },
+    lensFlares: { enabled: true, color: '#ff8bff', opacity: 0.32, streakLength: 1.25 },
+    visualizerBars: { enabled: true, color: '#4dfff0', opacity: 0.44, barCount: 42 },
+    digitalRain: { enabled: false },
+    particles: { enabled: true, color: '#f9a8ff', count: 100, opacity: 0.52 }
+  },
+  'Futuristic Album Cover': {
+    lensFlares: { enabled: true, color: '#fff1d0', opacity: 0.45, flareCount: 5, streakLength: 1.65, glow: 1.4 },
+    lightSweep: { enabled: true, color: '#d7f7ff', opacity: 0.26, width: 1.55, angle: -10 },
+    visualizerBars: { enabled: true, color: '#ffffff', opacity: 0.58, barCount: 50, barHeight: 0.85 },
+    haloRings: { enabled: true, color: '#d6e8ff', opacity: 0.32, ringCount: 4 },
+    hudOverlay: { enabled: true, color: '#d9f7ff', opacity: 0.16 },
+    digitalRain: { enabled: false },
+    fog: { enabled: true, color: '#dde8ff', opacity: 0.2 }
+  },
   'Cyber Storm': {
     particles: { enabled: true, color: '#39f7ff', opacity: 0.75, count: 120, size: 1.05, trails: 0.72 },
     lightning: { enabled: true, color: '#9fe8ff', frequency: 2.3, glow: 1.55, opacity: 0.66 },
@@ -123,7 +195,7 @@ const presets = {
 };
 
 function coverDraw(ctx, img, width, height, imageState) {
-  const cover = Math.min(width / img.width, height / img.height) * imageState.zoom;
+  const cover = Math.max(width / img.width, height / img.height) * imageState.zoom;
   const drawW = img.width * cover;
   const drawH = img.height * cover;
   const maxPanX = Math.max(0, (drawW - width) / 2);
@@ -280,6 +352,11 @@ export default function App() {
       ctx.clearRect(0, 0, width, height);
       if (imageRef.current) coverDraw(ctx, imageRef.current, width, height, current.image);
       else drawFallback(ctx, dims, normalizedTime);
+      drawDigitalRain(ctx, current, cacheRef.current, dims, normalizedTime);
+      drawHaloRings(ctx, current, cacheRef.current, dims, normalizedTime);
+      if (!performanceMode) drawHudOverlay(ctx, current, cacheRef.current, dims, normalizedTime);
+      if (!performanceMode) drawLensFlares(ctx, current, cacheRef.current, dims, normalizedTime);
+      drawLightSweep(ctx, current, cacheRef.current, dims, normalizedTime);
       drawStarfield(ctx, current, cacheRef.current, dims, normalizedTime);
       if (!performanceMode) drawLightning(ctx, current, cacheRef.current, dims, normalizedTime);
       if (!performanceMode) drawFire(ctx, current, cacheRef.current, dims, normalizedTime);
@@ -288,6 +365,7 @@ export default function App() {
       drawParticles(ctx, current, cacheRef.current, dims, normalizedTime);
       drawAudioMock(ctx, current, dims, normalizedTime);
       drawVignette(ctx, current, dims, normalizedTime);
+      drawVisualizerBars(ctx, current, cacheRef.current, dims, normalizedTime);
       if (!performanceMode) drawGlitch(ctx, current, cacheRef.current, dims, normalizedTime);
     } catch (error) {
       console.error('ImageFX render frame failed:', error);
@@ -420,7 +498,7 @@ export default function App() {
         duration: exportState.duration,
         loopDuration: stateRef.current.loopDuration,
         fps: exportState.fps,
-        renderFrame: (t) => render(t, { exporting: false }),
+        renderFrame: (t) => render(t, { exporting: true }),
         onProgress: (progress) => setExportState((s) => ({ ...s, progress }))
       });
 

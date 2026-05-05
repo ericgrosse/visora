@@ -2,6 +2,15 @@ import React from 'react';
 import { ChevronDown, Download, EyeOff, RefreshCw, Shuffle, Upload } from 'lucide-react';
 import Slider from './Slider.jsx';
 
+const premiumEffectNames = [
+  ['visualizerBars', 'Audio Visualizer Bars'],
+  ['haloRings', 'Pulse Halo Rings'],
+  ['lensFlares', 'Cinematic Lens Flares'],
+  ['lightSweep', 'Light Sweep'],
+  ['digitalRain', 'Digital Rain'],
+  ['hudOverlay', 'HUD Geometry Overlay']
+];
+
 const effectNames = [
   ['particles', 'Particle Field'],
   ['lightning', 'Lightning Storm'],
@@ -12,6 +21,27 @@ const effectNames = [
   ['starfield', 'Starfield'],
   ['vignette', 'Vignette + Bloom'],
   ['audio', 'Audio Placeholder']
+];
+
+const premiumPresetNames = [
+  'Cyber Goddess Visualizer',
+  'Golden Halo',
+  'Sci-Fi Music Visual',
+  'Dark Techno HUD',
+  'Cosmic Equalizer',
+  'Neon Portal',
+  'Futuristic Album Cover'
+];
+
+const presetNames = [
+  ...premiumPresetNames,
+  'Cyber Storm',
+  'Inferno Ritual',
+  'Dream Fog',
+  'Cosmic Geometry',
+  'VHS Glitch',
+  'Neon Particles',
+  'Dark Fantasy Portal'
 ];
 
 function PanelSection({ id, title, sections, setSections, children }) {
@@ -50,6 +80,122 @@ export default function ControlPanel({
 }) {
   const sliderProps = {
     onInteractionStart
+  };
+
+  const renderCustomControls = (key, effect) => {
+    if (key === 'visualizerBars') {
+      return (
+        <>
+          <Slider {...sliderProps} label="Bar Count" value={effect.barCount} min={8} max={120} step={1} onChange={(v) => onEffectChange(key, 'barCount', v)} />
+          <Slider {...sliderProps} label="Bar Height" value={effect.barHeight} min={0.2} max={2} step={0.01} onChange={(v) => onEffectChange(key, 'barHeight', v)} />
+          <Slider {...sliderProps} label="Bar Width" value={effect.barWidth} min={2} max={22} step={0.5} onChange={(v) => onEffectChange(key, 'barWidth', v)} />
+          <Slider {...sliderProps} label="Glow" value={effect.glow} min={0} max={2} step={0.01} onChange={(v) => onEffectChange(key, 'glow', v)} />
+        </>
+      );
+    }
+
+    if (key === 'haloRings') {
+      return (
+        <>
+          <Slider {...sliderProps} label="Ring Count" value={effect.ringCount} min={1} max={10} step={1} onChange={(v) => onEffectChange(key, 'ringCount', v)} />
+          <Slider {...sliderProps} label="Radius" value={effect.radius} min={0.4} max={2.2} step={0.01} onChange={(v) => onEffectChange(key, 'radius', v)} />
+          <Slider {...sliderProps} label="Thickness" value={effect.thickness} min={0.5} max={8} step={0.1} onChange={(v) => onEffectChange(key, 'thickness', v)} />
+          <Slider {...sliderProps} label="Glow" value={effect.glow} min={0} max={2} step={0.01} onChange={(v) => onEffectChange(key, 'glow', v)} />
+        </>
+      );
+    }
+
+    if (key === 'lensFlares') {
+      return (
+        <>
+          <Slider {...sliderProps} label="Flare Count" value={effect.flareCount} min={1} max={10} step={1} onChange={(v) => onEffectChange(key, 'flareCount', v)} />
+          <Slider {...sliderProps} label="Streak Length" value={effect.streakLength} min={0.3} max={2.5} step={0.01} onChange={(v) => onEffectChange(key, 'streakLength', v)} />
+          <Slider {...sliderProps} label="Glow" value={effect.glow} min={0} max={2} step={0.01} onChange={(v) => onEffectChange(key, 'glow', v)} />
+        </>
+      );
+    }
+
+    if (key === 'lightSweep') {
+      return (
+        <>
+          <Slider {...sliderProps} label="Width" value={effect.width} min={0.2} max={3} step={0.01} onChange={(v) => onEffectChange(key, 'width', v)} />
+          <Slider {...sliderProps} label="Angle" value={effect.angle} min={-90} max={90} step={1} onChange={(v) => onEffectChange(key, 'angle', v)} />
+          <Slider {...sliderProps} label="Glow" value={effect.glow} min={0} max={2} step={0.01} onChange={(v) => onEffectChange(key, 'glow', v)} />
+        </>
+      );
+    }
+
+    if (key === 'digitalRain') {
+      return (
+        <>
+          <Slider {...sliderProps} label="Count" value={effect.count} min={6} max={180} step={1} onChange={(v) => onEffectChange(key, 'count', v)} />
+          <Slider {...sliderProps} label="Length" value={effect.length} min={0.2} max={3} step={0.01} onChange={(v) => onEffectChange(key, 'length', v)} />
+          <Slider {...sliderProps} label="Glow" value={effect.glow} min={0} max={2} step={0.01} onChange={(v) => onEffectChange(key, 'glow', v)} />
+        </>
+      );
+    }
+
+    if (key === 'hudOverlay') {
+      return (
+        <Slider {...sliderProps} label="Line Width" value={effect.lineWidth} min={0.5} max={4} step={0.1} onChange={(v) => onEffectChange(key, 'lineWidth', v)} />
+      );
+    }
+
+    return null;
+  };
+
+  const renderEffectBlock = ([key, label], premium = false) => {
+    const effect = state.effects[key];
+    if (!effect) return null;
+
+    return (
+      <div className={premium ? 'effectBlock premiumEffect' : 'effectBlock'} key={key}>
+        <label className="toggleRow">
+          <span>{label}</span>
+          <input
+            type="checkbox"
+            checked={effect.enabled}
+            onChange={(e) => onEffectChange(key, 'enabled', e.target.checked)}
+          />
+        </label>
+
+        {effect.enabled && (
+          <>
+            <Slider {...sliderProps} label="Intensity" value={effect.intensity} min={0} max={2} step={0.01} onChange={(v) => onEffectChange(key, 'intensity', v)} />
+            <Slider {...sliderProps} label="Speed" value={effect.speed} min={0} max={3} step={0.01} onChange={(v) => onEffectChange(key, 'speed', v)} />
+            <Slider {...sliderProps} label="Opacity" value={effect.opacity} min={0} max={1} step={0.01} onChange={(v) => onEffectChange(key, 'opacity', v)} />
+            {'scale' in effect && (!premium || key === 'hudOverlay') && <Slider {...sliderProps} label="Scale" value={effect.scale} min={0.2} max={3} step={0.01} onChange={(v) => onEffectChange(key, 'scale', v)} />}
+
+            {'color' in effect && (
+              <input
+                className="colorInput"
+                type="color"
+                value={effect.color}
+                onChange={(e) => onEffectChange(key, 'color', e.target.value)}
+              />
+            )}
+
+            {renderCustomControls(key, effect)}
+
+            {key === 'particles' && (
+              <>
+                <Slider {...sliderProps} label="Count" value={effect.count} min={20} max={500} step={1} onChange={(v) => onEffectChange(key, 'count', v)} />
+                <Slider {...sliderProps} label="Size" value={effect.size} min={0.3} max={4} step={0.01} onChange={(v) => onEffectChange(key, 'size', v)} />
+                <Slider {...sliderProps} label="Trails" value={effect.trails} min={0} max={1} step={0.01} onChange={(v) => onEffectChange(key, 'trails', v)} />
+              </>
+            )}
+
+            {key === 'lightning' && (
+              <>
+                <Slider {...sliderProps} label="Frequency" value={effect.frequency} min={0.2} max={5} step={0.01} onChange={(v) => onEffectChange(key, 'frequency', v)} />
+                <Slider {...sliderProps} label="Glow" value={effect.glow} min={0} max={2} step={0.01} onChange={(v) => onEffectChange(key, 'glow', v)} />
+                <Slider {...sliderProps} label="Randomness" value={effect.randomness} min={0} max={2} step={0.01} onChange={(v) => onEffectChange(key, 'randomness', v)} />
+              </>
+            )}
+          </>
+        )}
+      </div>
+    );
   };
 
   return (
@@ -116,61 +262,15 @@ export default function ControlPanel({
           </button>
         </div>
 
-        {effectNames.map(([key, label]) => {
-          const effect = state.effects[key];
-
-          return (
-            <div className="effectBlock" key={key}>
-              <label className="toggleRow">
-                <span>{label}</span>
-                <input
-                  type="checkbox"
-                  checked={effect.enabled}
-                  onChange={(e) => onEffectChange(key, 'enabled', e.target.checked)}
-                />
-              </label>
-
-              {effect.enabled && (
-                <>
-                  <Slider {...sliderProps} label="Intensity" value={effect.intensity} min={0} max={2} step={0.01} onChange={(v) => onEffectChange(key, 'intensity', v)} />
-                  <Slider {...sliderProps} label="Speed" value={effect.speed} min={0} max={3} step={0.01} onChange={(v) => onEffectChange(key, 'speed', v)} />
-                  <Slider {...sliderProps} label="Opacity" value={effect.opacity} min={0} max={1} step={0.01} onChange={(v) => onEffectChange(key, 'opacity', v)} />
-                  <Slider {...sliderProps} label="Scale" value={effect.scale} min={0.2} max={3} step={0.01} onChange={(v) => onEffectChange(key, 'scale', v)} />
-
-                  {'color' in effect && (
-                    <input
-                      className="colorInput"
-                      type="color"
-                      value={effect.color}
-                      onChange={(e) => onEffectChange(key, 'color', e.target.value)}
-                    />
-                  )}
-
-                  {key === 'particles' && (
-                    <>
-                      <Slider {...sliderProps} label="Count" value={effect.count} min={20} max={500} step={1} onChange={(v) => onEffectChange(key, 'count', v)} />
-                      <Slider {...sliderProps} label="Size" value={effect.size} min={0.3} max={4} step={0.01} onChange={(v) => onEffectChange(key, 'size', v)} />
-                      <Slider {...sliderProps} label="Trails" value={effect.trails} min={0} max={1} step={0.01} onChange={(v) => onEffectChange(key, 'trails', v)} />
-                    </>
-                  )}
-
-                  {key === 'lightning' && (
-                    <>
-                      <Slider {...sliderProps} label="Frequency" value={effect.frequency} min={0.2} max={5} step={0.01} onChange={(v) => onEffectChange(key, 'frequency', v)} />
-                      <Slider {...sliderProps} label="Glow" value={effect.glow} min={0} max={2} step={0.01} onChange={(v) => onEffectChange(key, 'glow', v)} />
-                      <Slider {...sliderProps} label="Randomness" value={effect.randomness} min={0} max={2} step={0.01} onChange={(v) => onEffectChange(key, 'randomness', v)} />
-                    </>
-                  )}
-                </>
-              )}
-            </div>
-          );
-        })}
+        <div className="effectGroupLabel">Premium Visual Effects</div>
+        {premiumEffectNames.map((item) => renderEffectBlock(item, true))}
+        <div className="effectGroupLabel">Classic Effects</div>
+        {effectNames.map((item) => renderEffectBlock(item))}
       </PanelSection>
 
       <PanelSection id="presets" title="Presets" sections={sections} setSections={setSections}>
         <div className="presetGrid">
-          {['Cyber Storm', 'Inferno Ritual', 'Dream Fog', 'Cosmic Geometry', 'VHS Glitch', 'Neon Particles', 'Dark Fantasy Portal'].map((preset) => (
+          {presetNames.map((preset) => (
             <button key={preset} onClick={() => onPreset(preset)} type="button">
               {preset}
             </button>
