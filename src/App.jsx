@@ -34,7 +34,7 @@ const defaultState = {
     brightness: 0.9,
     contrast: 1.08,
     saturation: 1.12,
-    zoom: 1.05,
+    zoom: 0,
     panX: 0,
     panY: 0
   },
@@ -194,8 +194,12 @@ const presets = {
   }
 };
 
+function scaleForZoom(zoom) {
+  return zoom < 0 ? 1 + zoom * 0.09 : 1 + zoom * 0.1;
+}
+
 function coverDraw(ctx, img, width, height, imageState) {
-  const cover = Math.max(width / img.width, height / img.height) * imageState.zoom;
+  const cover = Math.max(width / img.width, height / img.height) * scaleForZoom(imageState.zoom);
   const drawW = img.width * cover;
   const drawH = img.height * cover;
   const maxPanX = Math.max(0, (drawW - width) / 2);

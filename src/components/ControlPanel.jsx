@@ -221,11 +221,11 @@ export default function ControlPanel({
           />
         </label>
 
+        <Slider {...sliderProps} label="Zoom" value={state.image.zoom} min={-10} max={10} step={0.01} onChange={(v) => onImageChange('zoom', v)} />
         <Slider {...sliderProps} label="Blur" value={state.image.blur} min={0} max={20} step={0.5} onChange={(v) => onImageChange('blur', v)} suffix="px" />
         <Slider {...sliderProps} label="Brightness" value={state.image.brightness} min={0.3} max={1.8} step={0.01} onChange={(v) => onImageChange('brightness', v)} />
         <Slider {...sliderProps} label="Contrast" value={state.image.contrast} min={0.4} max={2} step={0.01} onChange={(v) => onImageChange('contrast', v)} />
         <Slider {...sliderProps} label="Saturation" value={state.image.saturation} min={0} max={2.5} step={0.01} onChange={(v) => onImageChange('saturation', v)} />
-        <Slider {...sliderProps} label="Zoom" value={state.image.zoom} min={1} max={2.5} step={0.01} onChange={(v) => onImageChange('zoom', v)} />
         <Slider {...sliderProps} label="Pan X" value={state.image.panX} min={-1} max={1} step={0.01} onChange={(v) => onImageChange('panX', v)} />
         <Slider {...sliderProps} label="Pan Y" value={state.image.panY} min={-1} max={1} step={0.01} onChange={(v) => onImageChange('panY', v)} />
       </PanelSection>
